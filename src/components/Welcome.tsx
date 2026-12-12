@@ -140,6 +140,9 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
             {formatEventDate(event.event_date).replace(/ \d{4}$/, '')}
             {event.event_time && event.event_time !== 'TBC' ? ` · ${event.event_time}` : ''}
           </p>
+          {event.venue && event.venue !== 'TBC' && (
+            <p className="mt-2 text-[0.8125rem] text-ink-soft">{event.venue}</p>
+          )}
 
           <HostPhoto celebrate={celebrate} />
 

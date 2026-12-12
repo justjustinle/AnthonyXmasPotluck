@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react';
+import { MapPin, Moon, Sun } from 'lucide-react';
 import { forwardRef } from 'react';
 import { daysUntil, dishesStillNeeded, formatEventDate } from '../lib/util';
 import { usePotluck } from '../state/potluck';
@@ -79,6 +79,21 @@ export const Header = forwardRef<
       <Vignette className="mx-auto mt-8 max-w-sm">
         <Feast className="h-28 w-auto max-w-[15rem]" />
       </Vignette>
+
+      {event.venue && event.venue !== 'TBC' && (
+        <div className="mx-auto mt-8 max-w-sm">
+          <p className="smallcaps text-ink-faint">Where</p>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-display mt-2 inline-flex items-start gap-1.5 text-[1.35rem] leading-snug text-ink underline decoration-rule underline-offset-4 hover:text-wine"
+          >
+            <MapPin className="mt-1.5 size-4 shrink-0 text-wine" strokeWidth={1.5} aria-hidden />
+            <span>{event.venue}</span>
+          </a>
+        </div>
+      )}
 
       <div className="mx-auto mt-11 flex max-w-sm items-stretch justify-center">
         <div className="flex-1">
