@@ -161,7 +161,6 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
               autoComplete="given-name"
               autoCapitalize="words"
               enterKeyHint="go"
-              placeholder="E.g. Vivien"
               aria-invalid={!!error}
               aria-describedby={error ? 'welcome-error' : undefined}
               className={`${inputClass} font-display mt-1 !text-[1.6rem]`}
