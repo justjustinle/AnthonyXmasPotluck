@@ -1,0 +1,310 @@
+@import 'tailwindcss';
+
+/*
+ * Editorial holiday palette as CSS variables (paper / ink / wine / brass /
+ * rule). Light alabaster by default whatever the phone's setting; guests can
+ * switch to the candlelit dark palette with the toggle in the header.
+ */
+@theme inline {
+  --font-display: 'Cormorant Garamond', 'Cormorant', ui-serif, Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The handwritten sign-off in the footer. */
+  --font-script: 'La Belle Aurore', cursive;
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-wine: var(--wine);
+  --color-wine-btn: var(--wine-btn);
+  --color-wine-btn-hover: var(--wine-btn-hover);
+  --color-on-wine: var(--on-wine);
+  --color-brass: var(--brass);
+  --color-pine: var(--pine);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #faf7f2;
+  --paper-2: #f3ede4;
+  --ink: #231f20;
+  --ink-soft: #5c5552;
+  --ink-faint: #8c8580;
+  --rule: #d8d0c5;
+  --wine: #8b1e24;
+  --wine-btn: #8b1e24;
+  --wine-btn-hover: #741a1f;
+  --on-wine: #faf7f2;
+  --brass: #b8860b;
+  --pine: #2f4a3a;
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* Dark mode is opt-in from the header toggle ("candlelit": umber paper, cream ink). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #17130f;
+  --paper-2: #211b16;
+  --ink: #f1eae0;
+  --ink-soft: #c9bfb3;
+  --ink-faint: #8f857b;
+  --rule: #3b332c;
+  --wine: #d9666c;
+  --wine-btn: #9e2a32;
+  --wine-btn-hover: #b3333c;
+  --on-wine: #fff8f0;
+  --brass: #d4a23a;
+  --pine: #8fb39b;
+}
+
+html {
+  background: var(--paper);
+  transition: background-color 400ms ease;
+}
+body {
+  transition: background-color 400ms ease, color 400ms ease;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'kern' 1, 'liga' 1;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brass) 30%, transparent);
+}
+
+/* Small caps label: the house style for every kicker and byline. */
+.smallcaps {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Dot leaders for menu-card rows */
+.leader {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 1px dotted var(--rule);
+  transform: translateY(-0.3em);
+}
+
+/* ---------- Motion (all switched off under reduced motion) ---------- */
+
+.progress-fill {
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rise {
+  animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-in {
+  animation: fade-in 260ms ease-out both;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+.sheet-in {
+  animation: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.count-pop {
+  animation: count-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes count-pop {
+  from { transform: translateY(-4px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.flame {
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  animation: flicker 2.8s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); opacity: 1; }
+  30% { transform: scale(0.96, 1.05) rotate(-2deg); opacity: 0.92; }
+  60% { transform: scale(1.03, 0.97) rotate(1.5deg); opacity: 1; }
+}
+.fleck {
+  position: absolute;
+  top: -2vh;
+  border-radius: 9999px;
+  background: var(--brass);
+  animation: fleck-fall linear infinite;
+  will-change: transform;
+}
+@keyframes fleck-fall {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--drift), 52vh, 0); }
+  100% { transform: translate3d(0, 106vh, 0); }
+}
+
+
+/* ---------- The wrapped invitation (welcome page) ---------- */
+.gift g, .gift rect, .gift ellipse {
+  transform-box: fill-box;
+}
+.gift.is-idle {
+  animation: gift-breathe 3.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.gift-button:hover .gift.is-idle {
+  animation-play-state: paused;
+  transform: translateY(-4px);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes gift-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.018); }
+}
+.gift-glow { opacity: 0; transform-origin: center; }
+.gift-bow-l { transform-origin: 100% 60%; }
+.gift-bow-r { transform-origin: 0% 60%; }
+.gift-knot { transform-origin: center; }
+.gift-tails { transform-origin: 50% 0%; }
+.gift-ribbon-v { transform-origin: 50% 100%; }
+.gift-ribbon-lid { transform-origin: 50% 100%; }
+.gift-lid { transform-origin: 30% 100%; }
+.gift-body { transform-origin: 50% 100%; }
+
+/* 1. the bow unties */
+.is-opening .gift-bow-l { animation: bow-l 560ms cubic-bezier(0.55, 0, 0.75, 0.3) forwards; }
+.is-opening .gift-bow-r { animation: bow-r 560ms cubic-bezier(0.55, 0, 0.75, 0.3) forwards; }
+.is-opening .gift-knot { animation: knot 420ms cubic-bezier(0.55, 0, 0.75, 0.3) 120ms forwards; }
+.is-opening .gift-tails { animation: tails 520ms cubic-bezier(0.55, 0, 0.75, 0.3) 80ms forwards; }
+/* 2. ribbons slip away */
+.is-opening .gift-ribbon-lid { animation: ribbon-away 380ms cubic-bezier(0.55, 0, 0.75, 0.3) 260ms forwards; }
+.is-opening .gift-ribbon-v { animation: ribbon-away 460ms cubic-bezier(0.55, 0, 0.75, 0.3) 320ms forwards; }
+/* 3. the lid lifts, 4. light escapes, 5. the box dissolves */
+.is-opening .gift-lid { animation: lid 760ms cubic-bezier(0.22, 1, 0.36, 1) 480ms forwards; }
+.is-opening .gift-glow { animation: glow 1250ms ease-out 620ms forwards; }
+.is-opening .gift-body { animation: body 620ms cubic-bezier(0.4, 0, 0.2, 1) 980ms forwards; }
+.is-opening .gift-shadow { animation: fade-out 500ms ease 1000ms forwards; }
+
+@keyframes bow-l { to { transform: translate(-22px, -6px) rotate(-38deg) scale(0.55); opacity: 0; } }
+@keyframes bow-r { to { transform: translate(22px, -6px) rotate(38deg) scale(0.55); opacity: 0; } }
+@keyframes knot { to { transform: scale(0.2); opacity: 0; } }
+@keyframes tails { to { transform: translateY(12px) scaleY(0.6); opacity: 0; } }
+@keyframes ribbon-away { to { transform: scaleY(0); opacity: 0; } }
+@keyframes lid {
+  0% { transform: none; opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(-6px, -78px) rotate(-7deg); opacity: 0; }
+}
+@keyframes glow {
+  0% { opacity: 0; transform: scale(0.5); }
+  45% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes body { to { transform: translateY(14px) scale(0.92); opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+.gift-hint {
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+.gift-hint.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* the welcome card rising out of the box */
+.reveal-wait {
+  opacity: 0;
+  transform: translateY(28px) scale(0.9);
+}
+.reveal-in {
+  animation: reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) 1000ms both;
+  transform-origin: 50% 70%;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px) scale(0.9); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.18) rotate(8deg); opacity: 0.82; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .fleck { display: none; }
+  .flame, .rise { animation: none !important; opacity: 1; }
+  .reveal-wait { opacity: 1; transform: none; }
+}
+
+/* ---------- Print: only the recipe card ---------- */
+@media print {
+  html, body { background: #fff !important; overflow: visible !important; color: #000; }
+  body * { visibility: hidden; }
+  .print-sheet, .print-sheet .recipe-print, .print-sheet .recipe-print * { visibility: visible; }
+  .print-sheet { position: absolute !important; inset: 0 auto auto 0 !important; display: block !important; width: 100%; padding: 0 !important; }
+  .print-sheet > [aria-hidden], .print-sheet .sheet-head { display: none !important; }
+  .print-sheet [role='dialog'] { position: static !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border: 0 !important; max-width: none !important; background: #fff !important; }
+  .print-sheet .sheet-scroll { overflow: visible !important; padding: 0 !important; }
+  .recipe-print, .recipe-print * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+  .recipe-print section, .recipe-print li { break-inside: avoid; }
+  .no-print { display: none !important; }
+}
+
+/* ---------- Elves at work (AI loading) ---------- */
+.elf-run { animation: elf-run 2.8s linear infinite; }
+@keyframes elf-run {
+  0% { transform: translateX(-90px); opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  92%, 100% { transform: translateX(100px); opacity: 0; }
+}
+.elf-hop { animation: elf-hop 0.35s ease-in-out infinite alternate; }
+@keyframes elf-hop { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+.elf-leg { transform-box: fill-box; transform-origin: top center; animation: elf-leg 0.35s ease-in-out infinite alternate; }
+.elf-leg-b { animation-direction: alternate-reverse; }
+@keyframes elf-leg { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+.pile-bump { transform-box: fill-box; transform-origin: bottom center; animation: pile-bump 1.4s ease-in-out infinite; }
+@keyframes pile-bump {
+  0%, 70%, 100% { transform: translateY(0) scale(1); }
+  80% { transform: translateY(-2px) scale(1.05, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elf-run, .elf-hop, .elf-leg, .pile-bump { animation: none !important; }
+}
+
+/* ---------- Sign-off: fountain pen on paper ---------- */
+.signoff {
+  font-family: var(--font-script);
+  color: var(--ink);
+  /* A faint feather at the edges, like ink settling into paper. */
+  text-shadow: 0 0 0.5px var(--ink);
+  transform: rotate(-3deg);
+}

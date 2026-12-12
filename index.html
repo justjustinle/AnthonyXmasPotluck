@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Phamily Xmas Dinner 2026 🎄</title>
+    <meta name="description" content="Christmas Day potluck. Add your name and claim a dish in two taps." />
+    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph / WhatsApp preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Phamily Xmas Dinner" />
+    <meta property="og:title" content="Phamily Xmas Dinner 2026 🎄" />
+    <meta property="og:description" content="Friday 25 December. Add your name and claim a dish: starters, mains, sides, desserts and drinks." />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Fairy lights and a Christmas tree: Phamily Xmas Dinner 2026" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Phamily Xmas Dinner 2026 🎄" />
+    <meta name="twitter:description" content="Friday 25 December. Add your name and claim a dish in two taps." />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=La+Belle+Aurore&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Safety net: if the app hasn't drawn anything after 10 seconds (the script
+      // failed to load, or crashed before React started), say so instead of
+      // leaving a blank page.
+      (function () {
+        var firstError = '';
+        window.addEventListener('error', function (e) {
+          var el = e && e.target;
+          if (!firstError) firstError = (e && (e.message || (el && (el.src || el.href)))) || 'unknown error';
+          // The app's own script or stylesheet failed to load (for example a "not
+          // found" the browser kept from mid-deploy). Fetch it again past the
+          // cache, which replaces the bad copy, then reload once.
+          var url = el && (el.src || el.href);
+          if (url && /\/assets\//.test(url) && window.fetch) {
+            var key = 'phamily.assetRetry';
+            try {
+              if (sessionStorage.getItem(key) === url) return;
+              sessionStorage.setItem(key, url);
+            } catch (err) {
+              return;
+            }
+            fetch(url, { cache: 'reload' }).then(function () {
+              window.location.reload();
+            }, function () {});
+          }
+        }, true);
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+          root.innerHTML =
+            '<div style="min-height:100vh;display:grid;place-items:center;padding:32px;text-align:center;background:#FAF7F2;color:#211D19;font-family:Georgia,serif">' +
+            '<div style="max-width:22rem"><p style="font-size:1.8rem;margin:0">Taking longer than usual</p>' +
+            '<p style="color:#6B6158;margin:12px 0 28px">Check your connection, then reload the page.</p>' +
+            '<a href="" style="display:inline-block;padding:12px 28px;background:#8B1E24;color:#FAF7F2;text-decoration:none;border-radius:2px;font-size:1.2rem">Reload</a>' +
+            (firstError ? '<p style="margin-top:28px;font:12px system-ui,sans-serif;color:#9A8F84;word-break:break-word"></p>' : '') +
+            '</div></div>';
+          if (firstError) root.querySelector('p:last-child').textContent = String(firstError).slice(0, 300);
+        }, 10000);
+      })();
+    </script>
+    <noscript>Please enable JavaScript to sign up and claim a dish.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
