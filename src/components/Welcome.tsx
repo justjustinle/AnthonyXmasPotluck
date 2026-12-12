@@ -17,6 +17,8 @@ export type WelcomeChoice =
   /** A new guest with a name nobody else on the list has. */
   | { kind: 'new'; name: string };
 const OPEN_MS = 1750;
+/** How long the confetti stays on screen after the gift is tapped. */
+const BURST_MS = 4200;
 
 /**
  * First-visit welcome. It starts as a wrapped gift; tapping it unties the
@@ -34,14 +36,27 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
   const [apartError, setApartError] = useState('');
   const ready = phase === 'ready';
   const [stage, setStage] = useState<Stage>(() => (prefersReducedMotion() ? 'open' : 'wrapped'));
+  // Set when the gift is unwrapped (not on Skip): confetti, and the photo pops out.
+  const [celebrate, setCelebrate] = useState(false);
+  const [burst, setBurst] = useState(false);
+  const burstTimer = useRef<number | undefined>(undefined);
   const timer = useRef<number | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(burstTimer.current);
+    },
+    [],
+  );
 
   function unwrap() {
     if (stage !== 'wrapped') return;
     setStage('opening');
+    setCelebrate(true);
+    setBurst(true);
+    burstTimer.current = window.setTimeout(() => setBurst(false), BURST_MS);
     timer.current = window.setTimeout(() => setStage('open'), OPEN_MS);
   }
 
@@ -82,6 +97,7 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
   return (
     <div className="fixed inset-0 z-20 overflow-y-auto bg-paper text-ink">
       <GoldFlecks />
+      {burst && <ConfettiBurst />}
 
       {stage !== 'open' && (
         <button
@@ -122,13 +138,7 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
         >
           <p className="smallcaps text-brass">Christmas Day · {formatEventDate(event.event_date).replace(/ \d{4}$/, '')}</p>
 
-          <img
-            src="/welcome-photo.webp"
-            alt="Anthony in a Santa hat on a tinsel-wrapped straw hat, next to the Christmas tree"
-            width={720}
-            height={720}
-            className="mx-auto mt-7 aspect-square w-full max-w-[17rem] rounded-sm object-cover shadow-[0_10px_30px_-12px_rgba(33,29,25,0.45)] ring-1 ring-rule"
-          />
+          <HostPhoto celebrate={celebrate} />
 
           <h1 className="font-display mt-6 text-[4.25rem] leading-[0.9] font-medium tracking-[-0.01em]">Welcome</h1>
           <p className="font-display mt-3 text-[1.55rem] leading-snug text-balance text-ink-soft italic">
@@ -214,6 +224,106 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
           </form>
         )}
       </Sheet>
+    </div>
+  );
+}
+
+const CONFETTI_COLOURS = ['var(--wine)', 'var(--brass)', 'var(--pine)', '#d4a93a', '#c8323a', '#2f6b4a', '#f4e3b5'];
+
+/** Deterministic pseudo-random, so the burst looks scattered but renders the same each time. */
+function rand(i: number, salt: number) {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+const CONFETTI = Array.from({ length: 64 }, (_, i) => {
+  // Mostly upwards, fanning out to the sides, like it's popping out of the box.
+  const angle = (-90 + (rand(i, 1) - 0.5) * 150) * (Math.PI / 180);
+  const dist = 140 + rand(i, 2) * 260;
+  return {
+    dx: Math.cos(angle) * dist,
+    dy: Math.sin(angle) * dist - 40,
+    fall: 260 + rand(i, 3) * 320,
+    rot: (rand(i, 4) - 0.5) * 1440,
+    delay: 900 + rand(i, 5) * 260,
+    dur: 2300 + rand(i, 6) * 1300,
+    colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+    shape: i % 5 === 0 ? 'dot' : i % 7 === 0 ? 'star' : 'strip',
+    size: 6 + rand(i, 7) * 6,
+  };
+});
+
+/** Confetti and sparkles bursting out of the gift as the lid comes off. */
+function ConfettiBurst() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
+      <div className="confetti-flash" />
+      {CONFETTI.map((c, i) => (
+        <span
+          key={i}
+          className={`confetti confetti-${c.shape}`}
+          style={
+            {
+              '--dx': `${c.dx.toFixed(0)}px`,
+              '--dy': `${c.dy.toFixed(0)}px`,
+              '--fall': `${c.fall.toFixed(0)}px`,
+              '--rot': `${c.rot.toFixed(0)}deg`,
+              '--c': c.colour,
+              '--s': `${c.size.toFixed(1)}px`,
+              animationDelay: `${c.delay.toFixed(0)}ms`,
+              animationDuration: `${c.dur.toFixed(0)}ms`,
+            } as React.CSSProperties
+          }
+        >
+          {c.shape === 'star' ? '✦' : null}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const SPARKLES = [
+  { top: '-6%', left: '-7%', size: 22, delay: 0 },
+  { top: '10%', left: '101%', size: 16, delay: 260 },
+  { top: '-9%', left: '78%', size: 13, delay: 520 },
+  { top: '64%', left: '-10%', size: 14, delay: 380 },
+  { top: '86%', left: '98%', size: 20, delay: 140 },
+  { top: '42%', left: '106%', size: 10, delay: 640 },
+];
+
+/** The host's photo as a Polaroid. When the gift is unwrapped it pops out, catches the light and sparkles. */
+function HostPhoto({ celebrate }: { celebrate: boolean }) {
+  return (
+    <div className={`relative mx-auto mt-7 w-full max-w-[16.5rem] ${celebrate ? 'photo-pop' : ''}`}>
+      {celebrate && <div className="photo-halo" aria-hidden />}
+      <div className={`photo-sway ${celebrate ? 'is-swaying' : ''}`}>
+        <figure className="relative -rotate-2 bg-white p-2.5 pb-1 shadow-[0_14px_34px_-14px_rgba(33,29,25,0.55)] ring-1 ring-black/5">
+          <div className="photo-shine relative overflow-hidden">
+            <img
+              src="/welcome-photo.webp"
+              alt="Anthony smiling in a Santa hat on a tinsel-wrapped straw hat"
+              width={640}
+              height={640}
+              className="block aspect-square w-full object-cover"
+            />
+          </div>
+          <figcaption className="signoff py-1.5 text-center text-[1.6rem] leading-tight !text-[#231f20]">
+            Your host, Anthony
+          </figcaption>
+        </figure>
+      </div>
+      {celebrate &&
+        SPARKLES.map((sp, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 24 24"
+            className="photo-sparkle absolute"
+            style={{ top: sp.top, left: sp.left, width: sp.size, height: sp.size, animationDelay: `${1700 + sp.delay}ms, ${2600 + sp.delay}ms` }}
+            aria-hidden
+          >
+            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="var(--brass)" />
+          </svg>
+        ))}
     </div>
   );
 }

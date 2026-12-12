@@ -250,6 +250,115 @@ body {
   50% { transform: scale(1.18) rotate(8deg); opacity: 0.82; }
 }
 
+/* ---- unwrapping: confetti, then the host's photo pops out ---- */
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--s);
+  height: calc(var(--s) * 0.42);
+  margin: calc(var(--s) * -0.21) 0 0 calc(var(--s) * -0.5);
+  background: var(--c);
+  border-radius: 1px;
+  opacity: 0;
+  animation-name: confetti-fly;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+.confetti-dot { height: calc(var(--s) * 0.7); width: calc(var(--s) * 0.7); border-radius: 50%; }
+.confetti-star {
+  background: none;
+  color: var(--c);
+  width: auto;
+  height: auto;
+  font-size: calc(var(--s) * 1.6);
+  line-height: 1;
+}
+@keyframes confetti-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  6% { opacity: 1; }
+  32% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(calc(var(--rot) * 0.35)); }
+  80% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) + var(--fall))) scale(0.9) rotate(var(--rot));
+  }
+}
+.confetti-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34rem;
+  height: 34rem;
+  margin: -17rem 0 0 -17rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 179, 0.9) 0%, rgba(212, 169, 58, 0.35) 35%, transparent 68%);
+  opacity: 0;
+  animation: confetti-flash 1100ms ease-out 820ms both;
+}
+@keyframes confetti-flash {
+  0% { opacity: 0; transform: scale(0.2); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+.photo-pop {
+  animation: photo-pop 1000ms cubic-bezier(0.34, 1.56, 0.64, 1) 1250ms both;
+}
+@keyframes photo-pop {
+  0% { opacity: 0; transform: translateY(60px) scale(0.35) rotate(-14deg); }
+  55% { opacity: 1; transform: translateY(-8px) scale(1.07) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+.photo-halo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 169, 58, 0.45) 0%, rgba(212, 169, 58, 0.12) 45%, transparent 70%);
+  animation: photo-halo 3.4s ease-in-out 1400ms infinite;
+  opacity: 0;
+  z-index: -1;
+}
+@keyframes photo-halo {
+  0%, 100% { opacity: 0.35; transform: scale(0.94); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+.photo-sway.is-swaying {
+  transform-origin: 50% 0%;
+  animation: photo-sway 5s ease-in-out 2400ms infinite;
+}
+@keyframes photo-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.2deg); }
+}
+.photo-pop .photo-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.7) 48%, rgba(255, 255, 255, 0.15) 56%, transparent 70%);
+  transform: translateX(-120%);
+  animation: photo-shine 1100ms ease-in-out 2050ms both;
+  pointer-events: none;
+}
+@keyframes photo-shine {
+  to { transform: translateX(120%); }
+}
+.photo-sparkle {
+  opacity: 0;
+  transform: scale(0);
+  animation:
+    sparkle-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    sparkle-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes sparkle-in {
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes sparkle-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  50% { opacity: 0.45; transform: scale(0.6) rotate(45deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
