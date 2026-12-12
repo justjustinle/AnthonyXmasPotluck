@@ -1,6 +1,6 @@
 import { MapPin, Moon, Sun } from 'lucide-react';
 import { forwardRef } from 'react';
-import { daysUntil, dishesStillNeeded, formatEventDate } from '../lib/util';
+import { dishesStillNeeded, formatEventDate } from '../lib/util';
 import { usePotluck } from '../state/potluck';
 import { Feast, Vignette } from './Illustrations';
 import { Button } from './ui';
@@ -19,9 +19,6 @@ export const Header = forwardRef<
 >(function Header({ onClaim, onIdeas, guestName, onSwitchGuest, theme, onToggleTheme }, ctaRef) {
   const { event, dishes, connection, phase } = usePotluck();
   const needed = dishesStillNeeded(dishes, event);
-  const days = daysUntil(event.event_date);
-  const countdown =
-    days > 1 ? `${days} sleeps to go` : days === 1 ? 'Tomorrow' : days === 0 ? 'Today' : 'Merry Christmas';
   const yearMatch = event.title.match(/^(.*?)\s+(\d{4})$/);
   const loading = phase === 'loading';
 
@@ -65,7 +62,6 @@ export const Header = forwardRef<
         {formatEventDate(event.event_date).replace(/,? \d{4}$/, '')}
         {event.event_time && event.event_time !== 'TBC' ? ` · ${event.event_time}` : ''}
       </p>
-      <p className="smallcaps mt-1.5 !text-[0.625rem] text-ink-faint">{countdown}</p>
 
       <h1 className="font-display mt-5 text-[3.4rem] leading-[0.92] font-medium tracking-[-0.015em] text-balance text-ink sm:text-[5rem]">
         {yearMatch ? (

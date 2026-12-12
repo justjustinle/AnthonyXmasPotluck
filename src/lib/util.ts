@@ -68,14 +68,6 @@ export function formatEventDate(iso: string): string {
   });
 }
 
-export function daysUntil(iso: string): number {
-  const [y, m, d] = iso.split('-').map(Number);
-  const target = new Date(y, m - 1, d).getTime();
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  return Math.round((target - today) / 86_400_000);
-}
-
 export function targetsOf(event: EventDetails): Record<CategoryId, number> {
   return { ...DEFAULT_TARGETS, ...(event.category_targets ?? {}) };
 }
