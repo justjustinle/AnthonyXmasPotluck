@@ -62,8 +62,10 @@ export const Header = forwardRef<
       </div>
 
       <p className="smallcaps mt-10 text-brass">
-        {formatEventDate(event.event_date).replace(/,? \d{4}$/, '')} · {countdown}
+        {formatEventDate(event.event_date).replace(/,? \d{4}$/, '')}
+        {event.event_time && event.event_time !== 'TBC' ? ` · ${event.event_time}` : ''}
       </p>
+      <p className="smallcaps mt-1.5 !text-[0.625rem] text-ink-faint">{countdown}</p>
 
       <h1 className="font-display mt-5 text-[3.4rem] leading-[0.92] font-medium tracking-[-0.015em] text-balance text-ink sm:text-[5rem]">
         {yearMatch ? (
