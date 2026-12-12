@@ -1,6 +1,6 @@
-import { Moon, Sun } from 'lucide-react';
+import { MapPin, Moon, Sun } from 'lucide-react';
 import { forwardRef } from 'react';
-import { daysUntil, dishesStillNeeded } from '../lib/util';
+import { daysUntil, dishesStillNeeded, formatEventDate } from '../lib/util';
 import { usePotluck } from '../state/potluck';
 import { Feast, Vignette } from './Illustrations';
 import { Button } from './ui';
@@ -61,7 +61,9 @@ export const Header = forwardRef<
         </div>
       </div>
 
-      <p className="smallcaps mt-10 text-brass">Christmas Day · {countdown}</p>
+      <p className="smallcaps mt-10 text-brass">
+        {formatEventDate(event.event_date).replace(/,? \d{4}$/, '')} · {countdown}
+      </p>
 
       <h1 className="font-display mt-5 text-[3.4rem] leading-[0.92] font-medium tracking-[-0.015em] text-balance text-ink sm:text-[5rem]">
         {yearMatch ? (
@@ -77,6 +79,21 @@ export const Header = forwardRef<
       <Vignette className="mx-auto mt-8 max-w-sm">
         <Feast className="h-28 w-auto max-w-[15rem]" />
       </Vignette>
+
+      {event.venue && event.venue !== 'TBC' && (
+        <div className="mx-auto mt-8 max-w-sm">
+          <p className="smallcaps text-ink-faint">Where</p>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-display mt-2 inline-flex items-start gap-1.5 text-[1.35rem] leading-snug text-ink underline decoration-rule underline-offset-4 hover:text-wine"
+          >
+            <MapPin className="mt-1.5 size-4 shrink-0 text-wine" strokeWidth={1.5} aria-hidden />
+            <span>{event.venue}</span>
+          </a>
+        </div>
+      )}
 
       <div className="mx-auto mt-11 flex max-w-sm items-stretch justify-center">
         <div className="flex-1">

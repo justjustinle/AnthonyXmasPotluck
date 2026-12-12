@@ -78,7 +78,7 @@ const BASES: BaseRecipe[] = [
         : 'A single pan is fine at this size; allow 20–25 minutes on low.',
     transport: {
       transport: 'Make it at home, cool it, and carry it in sealed bottles or a lidded pot wedged into a box in the car boot. Hot liquid in a moving car is a spill waiting to happen.',
-      reheating: 'Rewarm gently on the hob or in a slow cooker on LOW for 45–60 minutes. It does not need the oven, which helps on a busy Christmas Day.',
+      reheating: 'Rewarm gently on the hob or in a slow cooker on LOW for 45–60 minutes. It does not need the oven, which helps on a busy party day.',
       serving: 'Bring a ladle, heatproof cups and a label saying "Contains alcohol". A jug of warm spiced apple juice alongside keeps the drivers and kids happy.',
     },
   },

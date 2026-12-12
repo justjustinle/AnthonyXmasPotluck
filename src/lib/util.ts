@@ -155,7 +155,9 @@ export async function copyText(text: string): Promise<boolean> {
 export function inviteMessage(event: EventDetails): string {
   return (
     `🎄 You're invited to ${event.title}!\n` +
-    `📅 ${formatEventDate(event.event_date)}\n\n` +
+    `📅 ${formatEventDate(event.event_date)}${event.event_time && event.event_time !== 'TBC' ? `, ${event.event_time}` : ''}\n` +
+    (event.venue && event.venue !== 'TBC' ? `📍 ${event.venue}\n` : '') +
+    `\n` +
     `Tap to join and claim a dish (no sign-up, just your name):\n${pageUrl()}`
   );
 }
