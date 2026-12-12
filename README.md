@@ -1,6 +1,6 @@
-# 🎄 Phamily Xmas Dinner 2026
+# 🎄 Anthony's Xmas Potluck 2026
 
-A cosy, real-time potluck sign-up page for the family WhatsApp group. Guests open
+A cosy, real-time potluck sign-up page for Anthony's WhatsApp group. Guests open
 the link, type their name (that puts them on the guest list) and claim a dish.
 No accounts, no passwords. Every open phone updates instantly.
 
@@ -40,17 +40,7 @@ idea helpers use their built-in samples.
    the `active_dishes` and `active_rsvps` views, indexes, Row Level Security
    policies, triggers, the RPC functions, adds the tables to Realtime and seeds
    the event. It is safe to run again.
-3. **Already have a project from an earlier version?** Run, in order, any of
-   these you haven't run yet:
-   `supabase/migration-2026-11-30-suggestions.sql`,
-   `supabase/migration-2026-11-30-shared-guests.sql`, then
-   [`supabase/migration-2026-11-30-tidy.sql`](supabase/migration-2026-11-30-tidy.sql).
-   The tidy migration adds soft delete, one guest per name, the host merge and
-   the AI usage table, and drops tables for features that are no longer in the
-   app.
-   It leaves `event_details`, Realtime and the other policies as they are.
-   (Running the latest `schema.sql` again does the same upgrade.)
-4. **Turn on anonymous sign-ins:** **Authentication → Sign In / Providers →
+3. **Turn on anonymous sign-ins:** **Authentication → Sign In / Providers →
    Allow anonymous sign-ins** → enable → **Save**.
    (Optional but recommended: **Authentication → Attack Protection → enable
    CAPTCHA** if the link ever leaks beyond the family.)
@@ -154,7 +144,7 @@ answers instead.
    - `VITE_SUPABASE_ANON_KEY`
    - `ANTHROPIC_API_KEY` (optional)
    - `RECIPE_MODEL` (optional)
-   - `VITE_SITE_URL` (optional, e.g. `https://phamily-xmas.vercel.app`; Vercel's
+   - `VITE_SITE_URL` (optional, e.g. `https://anthonyxmaspotluck.vercel.app`; Vercel's
      production URL is used automatically if you leave it out)
 4. Click **Deploy**. When you change env vars later, redeploy so the build
    picks them up.
@@ -189,8 +179,8 @@ choice below favours "obvious on a phone, in one tap" over features.
   and antique brass; Cormorant Garamond for headings and dish names, Plus
   Jakarta Sans for small UI text. Colours are CSS variables in `src/index.css`,
   light by default, with a candlelit dark palette behind the header toggle.
-- **The title.** The event is called **Phamily Xmas Dinner**, set over two
-  lines ("Phamily Xmas", then "Dinner") with the year underneath, above the
+- **The title.** The event is called **Anthony's Xmas Potluck**, set over two
+  lines ("Anthony's Xmas", then "Potluck") with the year underneath, above the
   hand-drawn roast dinner.
 - **One hand-drawn style.** All art (the roast dinner spread, the section
   dividers, course icons, elves) is inline SVG in
@@ -334,7 +324,6 @@ api/recipe.ts                     Claude recipe function (Vercel serverless)
 api/idea.ts                       Claude dish-idea function (Vercel serverless)
 api/_lib/guard.ts                 Shared session check, AI limits and daily cap
 supabase/schema.sql               Tables, views, RLS, triggers, RPCs, realtime, seed
-supabase/migration-2026-11-30-tidy.sql   Upgrade for an existing project
 supabase/tests/                   SQL checks for the database rules
 src/lib/supabaseBackend.ts        Live data layer
 src/lib/demoBackend.ts            Demo Mode (localStorage, cross-tab sync, same rules)

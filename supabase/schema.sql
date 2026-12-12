@@ -1,5 +1,5 @@
 -- =====================================================================
---  Phamily Xmas Dinner 2026: Supabase schema
+--  Anthony's Xmas Potluck 2026: Supabase schema
 --  Run this whole file in the Supabase SQL editor. It is safe to re-run:
 --  every statement is idempotent, and it also upgrades a project created
 --  from an older version of this file.
@@ -17,7 +17,7 @@
 
 create table if not exists public.event_details (
   id               smallint primary key default 1 check (id = 1),
-  title            text not null default 'Phamily Xmas Dinner 2026'
+  title            text not null default 'Anthony''s Xmas Potluck 2026'
                      check (char_length(title) between 1 and 80),
   event_date       date not null default date '2026-12-25',
   event_time       text not null default 'TBC' check (char_length(event_time) <= 60),
@@ -603,8 +603,3 @@ $$;
 -- ---------------------------------------------------------------------
 
 insert into public.event_details (id) values (1) on conflict (id) do nothing;
-
--- The event is now called "Phamily Xmas Dinner" (only if the host hasn't renamed it).
-alter table public.event_details alter column title set default 'Phamily Xmas Dinner 2026';
-update public.event_details set title = 'Phamily Xmas Dinner 2026'
- where id = 1 and title = 'Phamily Christmas Dinner 2026';

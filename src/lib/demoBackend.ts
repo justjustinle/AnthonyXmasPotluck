@@ -9,8 +9,8 @@ import { store, uuid } from './util';
  * can remove (soft delete), only hosts can restore, one active guest per name.
  */
 
-const DATA_KEY = 'phamily.demo.data.v8';
-const UID_KEY = 'phamily.demo.uid';
+const DATA_KEY = 'potluck.demo.data.v1';
+const UID_KEY = 'potluck.demo.uid';
 
 interface DemoData extends Snapshot {
   hosts: string[];

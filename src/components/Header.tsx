@@ -106,7 +106,7 @@ export const Header = forwardRef<
   );
 });
 
-/** "Phamily Xmas Dinner": everything but the last word on the first line, the last word on the second. */
+/** "Anthony's Xmas Potluck": everything but the last word on the first line, the last word on the second. */
 function TitleLines({ text }: { text: string }) {
   const words = text.trim().split(/\s+/);
   if (words.length < 2) return <>{text}</>;

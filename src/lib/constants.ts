@@ -129,7 +129,7 @@ export const DEFAULT_TARGETS: Record<CategoryId, number> = {
 
 export const DEFAULT_EVENT: EventDetails = {
   id: 1,
-  title: 'Phamily Xmas Dinner 2026',
+  title: "Anthony's Xmas Potluck 2026",
   event_date: '2026-12-25',
   event_time: 'TBC',
   venue: 'TBC',

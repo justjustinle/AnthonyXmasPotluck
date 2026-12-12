@@ -5,7 +5,6 @@ import { formatEventDate, guestNamed } from '../lib/util';
 import type { Rsvp } from '../lib/types';
 import { usePotluck } from '../state/potluck';
 import { GiftBox } from './Gift';
-import { Feast } from './Illustrations';
 import { GoldFlecks } from './Ornaments';
 import { Button, Field, Sheet, inputClass } from './ui';
 
@@ -123,11 +122,17 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
         >
           <p className="smallcaps text-brass">Christmas Day · {formatEventDate(event.event_date).replace(/ \d{4}$/, '')}</p>
 
-          <Feast className="mx-auto mt-7 w-full max-w-[19rem]" />
+          <img
+            src="/welcome-photo.webp"
+            alt="Anthony in a Santa hat on a tinsel-wrapped straw hat, next to the Christmas tree"
+            width={720}
+            height={720}
+            className="mx-auto mt-7 aspect-square w-full max-w-[17rem] rounded-sm object-cover shadow-[0_10px_30px_-12px_rgba(33,29,25,0.45)] ring-1 ring-rule"
+          />
 
           <h1 className="font-display mt-6 text-[4.25rem] leading-[0.9] font-medium tracking-[-0.01em]">Welcome</h1>
           <p className="font-display mt-3 text-[1.55rem] leading-snug text-balance text-ink-soft italic">
-            to the {event.title.replace(/^the\s+/i, '')}
+            {/^\S+['’]s\s/.test(event.title) ? 'to' : 'to the'} {event.title.replace(/^the\s+/i, '')}
           </p>
 
           <form onSubmit={submit} noValidate className="mt-14 text-left">
