@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
 import { forwardRef } from 'react';
-import { daysUntil, dishesStillNeeded } from '../lib/util';
+import { daysUntil, dishesStillNeeded, formatEventDate } from '../lib/util';
 import { usePotluck } from '../state/potluck';
 import { Feast, Vignette } from './Illustrations';
 import { Button } from './ui';
@@ -61,7 +61,9 @@ export const Header = forwardRef<
         </div>
       </div>
 
-      <p className="smallcaps mt-10 text-brass">Christmas Day · {countdown}</p>
+      <p className="smallcaps mt-10 text-brass">
+        {formatEventDate(event.event_date).replace(/,? \d{4}$/, '')} · {countdown}
+      </p>
 
       <h1 className="font-display mt-5 text-[3.4rem] leading-[0.92] font-medium tracking-[-0.015em] text-balance text-ink sm:text-[5rem]">
         {yearMatch ? (

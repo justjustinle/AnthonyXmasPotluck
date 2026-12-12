@@ -136,7 +136,10 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
           inert={stage === 'wrapped'}
           aria-hidden={stage === 'wrapped'}
         >
-          <p className="smallcaps text-brass">Christmas Day · {formatEventDate(event.event_date).replace(/ \d{4}$/, '')}</p>
+          <p className="smallcaps text-brass">
+            {formatEventDate(event.event_date).replace(/ \d{4}$/, '')}
+            {event.event_time && event.event_time !== 'TBC' ? ` · ${event.event_time}` : ''}
+          </p>
 
           <HostPhoto celebrate={celebrate} />
 
@@ -227,15 +230,18 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
   );
 }
 
-const CONFETTI_COLOURS = ['var(--wine)', 'var(--brass)', 'var(--pine)', '#d4a93a', '#c8323a', '#2f6b4a', '#f4e3b5'];
-
 /** Deterministic pseudo-random, so the burst looks scattered but renders the same each time. */
 function rand(i: number, salt: number) {
   const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
   return x - Math.floor(x);
 }
 
-const CONFETTI = Array.from({ length: 64 }, (_, i) => {
+type Piece = 'snow' | 'star' | 'bauble-red' | 'bauble-green' | 'bauble-gold' | 'holly' | 'tinsel';
+const PIECES: Piece[] = ['snow', 'bauble-red', 'star', 'tinsel', 'snow', 'bauble-green', 'holly', 'bauble-gold', 'snow', 'tinsel'];
+const TINSEL = ['#c8323a', '#2f6b4a', '#d4a93a'];
+const SNOWFLAKES = ['❄', '❅', '❆'];
+
+const BURST = Array.from({ length: 70 }, (_, i) => {
   // Mostly upwards, fanning out to the sides, like it's popping out of the box.
   const angle = (-90 + (rand(i, 1) - 0.5) * 150) * (Math.PI / 180);
   const dist = 140 + rand(i, 2) * 260;
@@ -243,24 +249,45 @@ const CONFETTI = Array.from({ length: 64 }, (_, i) => {
     dx: Math.cos(angle) * dist,
     dy: Math.sin(angle) * dist - 40,
     fall: 260 + rand(i, 3) * 320,
-    rot: (rand(i, 4) - 0.5) * 1440,
+    rot: (rand(i, 4) - 0.5) * 1080,
     delay: 900 + rand(i, 5) * 260,
-    dur: 2300 + rand(i, 6) * 1300,
-    colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
-    shape: i % 5 === 0 ? 'dot' : i % 7 === 0 ? 'star' : 'strip',
-    size: 6 + rand(i, 7) * 6,
+    dur: 2400 + rand(i, 6) * 1400,
+    kind: PIECES[i % PIECES.length],
+    size: 8 + rand(i, 7) * 8,
+    colour: TINSEL[i % TINSEL.length],
+    flake: SNOWFLAKES[i % SNOWFLAKES.length],
   };
 });
 
-/** Confetti and sparkles bursting out of the gift as the lid comes off. */
+const SNOWFALL = Array.from({ length: 34 }, (_, i) => ({
+  left: rand(i, 11) * 100,
+  size: 10 + rand(i, 12) * 12,
+  delay: 1600 + rand(i, 13) * 3600,
+  dur: 5200 + rand(i, 14) * 3600,
+  drift: (rand(i, 15) - 0.5) * 80,
+  flake: SNOWFLAKES[i % SNOWFLAKES.length],
+}));
+
+function HollyLeaf({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 32 24" width={size * 1.4} height={size} aria-hidden>
+      <path d="M2 14 C6 12 6 8 9 8 C9 11 12 12 14 10 C15 13 18 14 20 12 C20 15 24 16 26 13 C27 16 29 17 31 17 C25 20 12 21 2 14 Z" fill="#2f6b4a" stroke="#1f4a33" strokeWidth="0.8" />
+      <circle cx="9" cy="16" r="3.2" fill="#c8323a" />
+      <circle cx="13.5" cy="18" r="2.8" fill="#b02a31" />
+      <circle cx="8.2" cy="15.2" r="0.9" fill="#fff" opacity="0.7" />
+    </svg>
+  );
+}
+
+/** Snowflakes, baubles, gold stars, holly and tinsel bursting out of the gift, then a light snowfall. */
 function ConfettiBurst() {
   return (
     <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
       <div className="confetti-flash" />
-      {CONFETTI.map((c, i) => (
+      {BURST.map((c, i) => (
         <span
           key={i}
-          className={`confetti confetti-${c.shape}`}
+          className={`confetti xmas-${c.kind.split('-')[0]} ${c.kind}`}
           style={
             {
               '--dx': `${c.dx.toFixed(0)}px`,
@@ -274,7 +301,24 @@ function ConfettiBurst() {
             } as React.CSSProperties
           }
         >
-          {c.shape === 'star' ? '✦' : null}
+          {c.kind === 'snow' ? c.flake : c.kind === 'star' ? '★' : c.kind === 'holly' ? <HollyLeaf size={c.size} /> : null}
+        </span>
+      ))}
+      {SNOWFALL.map((f, i) => (
+        <span
+          key={`s${i}`}
+          className="snowfall"
+          style={
+            {
+              left: `${f.left.toFixed(1)}%`,
+              fontSize: `${f.size.toFixed(0)}px`,
+              '--drift': `${f.drift.toFixed(0)}px`,
+              animationDelay: `${f.delay.toFixed(0)}ms`,
+              animationDuration: `${f.dur.toFixed(0)}ms`,
+            } as React.CSSProperties
+          }
+        >
+          {f.flake}
         </span>
       ))}
     </div>
@@ -282,21 +326,54 @@ function ConfettiBurst() {
 }
 
 const SPARKLES = [
-  { top: '-6%', left: '-7%', size: 22, delay: 0 },
-  { top: '10%', left: '101%', size: 16, delay: 260 },
-  { top: '-9%', left: '78%', size: 13, delay: 520 },
-  { top: '64%', left: '-10%', size: 14, delay: 380 },
-  { top: '86%', left: '98%', size: 20, delay: 140 },
-  { top: '42%', left: '106%', size: 10, delay: 640 },
+  { top: '-7%', left: '-8%', size: 24, delay: 0, kind: 'star' },
+  { top: '12%', left: '101%', size: 18, delay: 260, kind: 'snow' },
+  { top: '-10%', left: '82%', size: 14, delay: 520, kind: 'star' },
+  { top: '62%', left: '-11%', size: 17, delay: 380, kind: 'snow' },
+  { top: '84%', left: '98%', size: 22, delay: 140, kind: 'star' },
+  { top: '40%', left: '106%', size: 11, delay: 640, kind: 'star' },
 ];
 
-/** The host's photo as a Polaroid. When the gift is unwrapped it pops out, catches the light and sparkles. */
+const BULBS = ['#c8323a', '#d4a93a', '#2f6b4a', '#3b6fb6', '#c8323a', '#d4a93a', '#2f6b4a', '#3b6fb6', '#c8323a'];
+
+/** A string of fairy lights draped over the top of the Polaroid, twinkling in turn. */
+function FairyLights() {
+  const points = BULBS.map((_, i) => {
+    const x = 6 + (i * 188) / (BULBS.length - 1);
+    // Two gentle swags.
+    const t = (x - 6) / 188;
+    const y = 6 + Math.abs(Math.sin(t * Math.PI * 2)) * 12;
+    return { x, y };
+  });
+  return (
+    <svg viewBox="0 0 200 34" className="fairy-lights pointer-events-none absolute -top-4 left-[-4%] z-10 w-[108%]" aria-hidden>
+      <path d="M2 6 Q 52 34 102 6 Q 152 34 198 6" fill="none" stroke="#2c3a2f" strokeWidth="1.1" />
+      {points.map((p, i) => (
+        <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}>
+          <rect x="-1.6" y="-1" width="3.2" height="3" rx="0.6" fill="#3a3a32" />
+          <ellipse
+            className="bulb"
+            cx="0"
+            cy="6"
+            rx="2.9"
+            ry="4.4"
+            fill={BULBS[i]}
+            style={{ animationDelay: `${2000 + (i % 3) * 420}ms`, color: BULBS[i] }}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** The host's photo as a Polaroid. When the gift is unwrapped it pops out, the fairy lights come on and it sparkles. */
 function HostPhoto({ celebrate }: { celebrate: boolean }) {
   return (
-    <div className={`relative mx-auto mt-7 w-full max-w-[16.5rem] ${celebrate ? 'photo-pop' : ''}`}>
+    <div className={`relative mx-auto mt-9 w-full max-w-[16.5rem] ${celebrate ? 'photo-pop' : ''}`}>
       {celebrate && <div className="photo-halo" aria-hidden />}
       <div className={`photo-sway ${celebrate ? 'is-swaying' : ''}`}>
         <figure className="relative -rotate-2 bg-white p-2.5 pb-1 shadow-[0_14px_34px_-14px_rgba(33,29,25,0.55)] ring-1 ring-black/5">
+          <FairyLights />
           <div className="photo-shine relative overflow-hidden">
             <img
               src="/welcome-photo.webp"
@@ -309,20 +386,34 @@ function HostPhoto({ celebrate }: { celebrate: boolean }) {
           <figcaption className="signoff py-1.5 text-center text-[1.6rem] leading-tight !text-[#231f20]">
             Your host, Anthony
           </figcaption>
+          <div className="absolute -right-4 -bottom-3 rotate-12" aria-hidden>
+            <HollyLeaf size={26} />
+          </div>
         </figure>
       </div>
       {celebrate &&
-        SPARKLES.map((sp, i) => (
-          <svg
-            key={i}
-            viewBox="0 0 24 24"
-            className="photo-sparkle absolute"
-            style={{ top: sp.top, left: sp.left, width: sp.size, height: sp.size, animationDelay: `${1700 + sp.delay}ms, ${2600 + sp.delay}ms` }}
-            aria-hidden
-          >
-            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="var(--brass)" />
-          </svg>
-        ))}
+        SPARKLES.map((sp, i) =>
+          sp.kind === 'snow' ? (
+            <span
+              key={i}
+              className="photo-sparkle photo-snow absolute leading-none"
+              style={{ top: sp.top, left: sp.left, fontSize: sp.size, animationDelay: `${1700 + sp.delay}ms, ${2600 + sp.delay}ms` }}
+              aria-hidden
+            >
+              ❄
+            </span>
+          ) : (
+            <svg
+              key={i}
+              viewBox="0 0 24 24"
+              className="photo-sparkle absolute"
+              style={{ top: sp.top, left: sp.left, width: sp.size, height: sp.size, animationDelay: `${1700 + sp.delay}ms, ${2600 + sp.delay}ms` }}
+              aria-hidden
+            >
+              <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="var(--brass)" />
+            </svg>
+          ),
+        )}
     </div>
   );
 }

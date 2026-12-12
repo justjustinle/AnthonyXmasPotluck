@@ -19,8 +19,8 @@ create table if not exists public.event_details (
   id               smallint primary key default 1 check (id = 1),
   title            text not null default 'Anthony''s Xmas Potluck 2026'
                      check (char_length(title) between 1 and 80),
-  event_date       date not null default date '2026-12-25',
-  event_time       text not null default 'TBC' check (char_length(event_time) <= 60),
+  event_date       date not null default date '2026-12-19',
+  event_time       text not null default '5pm' check (char_length(event_time) <= 60),
   venue            text not null default 'TBC' check (char_length(venue) <= 120),
   host_note        text not null default 'Bring your dish ready to serve, plus a serving spoon.'
                      check (char_length(host_note) <= 280),

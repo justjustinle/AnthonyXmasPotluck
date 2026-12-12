@@ -15,7 +15,7 @@ const COURSE_LABEL = {
   drinks: 'a drink (alcoholic or not)',
 } as const;
 
-const SYSTEM_PROMPT = `You suggest dishes for a family Christmas Day potluck. Keep every idea within traditional western (British, European and American) Christmas cooking: roasts, trimmings, festive bakes, puddings and seasonal drinks. Do not suggest dishes from other cuisines or cultures.
+const SYSTEM_PROMPT = `You suggest dishes for a Christmas potluck. Keep every idea within traditional western (British, European and American) Christmas cooking: roasts, trimmings, festive bakes, puddings and seasonal drinks. Do not suggest dishes from other cuisines or cultures.
 
 Each guest cooks one dish at home and brings it, ready to serve, to share with about fifteen people. Good ideas travel well in a car, reheat easily or are served cold, and scale to a crowd.
 
