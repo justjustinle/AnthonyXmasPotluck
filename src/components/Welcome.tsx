@@ -127,7 +127,7 @@ export function Welcome({ onDone }: { onDone: (choice: WelcomeChoice) => void })
 
           <h1 className="font-display mt-6 text-[4.25rem] leading-[0.9] font-medium tracking-[-0.01em]">Welcome</h1>
           <p className="font-display mt-3 text-[1.55rem] leading-snug text-balance text-ink-soft italic">
-            to the {event.title.replace(/^the\s+/i, '')}
+            {/^\S+['’]s\s/.test(event.title) ? 'to' : 'to the'} {event.title.replace(/^the\s+/i, '')}
           </p>
 
           <form onSubmit={submit} noValidate className="mt-14 text-left">

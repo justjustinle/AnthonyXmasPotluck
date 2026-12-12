@@ -16,7 +16,7 @@ function requireRows(data: unknown[] | null) {
 
 export function createSupabaseBackend(url: string, anonKey: string): Backend {
   const sb = createClient(url, anonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'phamily-auth' },
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'potluck-auth' },
   });
   let initPromise: Promise<string> | null = null;
   let authUid = ''; // this browser's anonymous user

@@ -253,7 +253,7 @@ export default function App() {
             )}
           </div>
           <div className="mt-12 flex flex-col items-center">
-            <p className="signoff text-[2rem] leading-[1.5]">With love, the Phamily</p>
+            <p className="signoff text-[2rem] leading-[1.5]">With love, Anthony</p>
             {/* a quick pen flourish under the signature */}
             <svg viewBox="0 0 160 14" className="mt-1 h-3.5 w-40 text-ink" aria-hidden>
               <path

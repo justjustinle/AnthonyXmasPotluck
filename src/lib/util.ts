@@ -36,8 +36,8 @@ export const store = {
 };
 
 export const KEYS = {
-  name: 'phamily.name',
-  theme: 'phamily.theme',
+  name: 'potluck.name',
+  theme: 'potluck.theme',
 };
 
 export function byCreated<T extends { created_at: string }>(a: T, b: T) {
