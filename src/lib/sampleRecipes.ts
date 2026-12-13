@@ -1,7 +1,8 @@
 import type { DietFilter, Recipe, RecipeIngredient, RecipeRequest } from './recipeTypes';
 
 /**
- * Demo / Mock Mode: three festive base recipes, scaled in the browser with
+ * Demo / Mock Mode: three festive base recipes, used only when the requested
+ * dish is one of them (never as a stand-in for another dish), scaled in the browser with
  * the same rules the AI is asked to follow (bulk linear, salt/spice ×F^0.75,
  * leavening ×F^0.85, vessel items per batch).
  */
@@ -38,7 +39,7 @@ interface BaseRecipe {
 const BASES: BaseRecipe[] = [
   {
     key: 'mulled-wine',
-    match: /wine|punch|drink|glühwein|gluhwein|cider|cocktail|mulled/i,
+    match: /mulled|wine|glühwein|gluhwein/i,
     title: 'Spiced Mulled Wine',
     summary: 'Warm red wine gently steeped with orange, cinnamon and clove. The smell alone says Christmas.',
     baseServings: 6,
@@ -84,7 +85,7 @@ const BASES: BaseRecipe[] = [
   },
   {
     key: 'wellington',
-    match: /wellington|mushroom|vegan|nut ?roast|pie|tart|pastry|veggie|vegetarian/i,
+    match: /wellington|mushroom|nut ?roast/i,
     title: 'Vegan Mushroom & Chestnut Wellington',
     summary: 'Golden puff pastry wrapped around garlicky mushrooms, chestnuts and thyme. A centrepiece everyone can eat.',
     baseServings: 6,
@@ -130,7 +131,7 @@ const BASES: BaseRecipe[] = [
   },
   {
     key: 'gingerbread',
-    match: /.*/,
+    match: /ginger|parkin|traybake/i,
     title: 'Sticky Gingerbread Traybake',
     summary: 'Dark, sticky ginger cake with a zesty orange glaze. It travels well and tastes even better the next day.',
     baseServings: 12,
@@ -200,8 +201,10 @@ function displayUnit(n: number, unit: string): string {
   return unit;
 }
 
-export function buildSampleRecipe(req: RecipeRequest): Recipe {
-  const base = BASES.find((b) => b.match.test(req.dish)) ?? BASES[BASES.length - 1];
+/** A scaled sample for the requested dish, or null when none of the samples is that dish. */
+export function buildSampleRecipe(req: RecipeRequest): Recipe | null {
+  const base = BASES.find((b) => b.match.test(req.dish));
+  if (!base) return null;
   const portionFactor = req.portion === 'tasting' ? 0.5 : 1;
   const F = (req.people * portionFactor) / base.baseServings;
   const batches = Math.max(1, Math.ceil((req.people * portionFactor) / base.batchCapacity));

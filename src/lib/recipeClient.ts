@@ -3,14 +3,26 @@ import { buildSampleRecipe } from './sampleRecipes';
 
 export class RecipeError extends Error {}
 
+/** No AI and no sample for this dish: the UI says so instead of showing another dish. */
+export interface RecipeUnavailable {
+  recipe: null;
+  source: 'unavailable';
+  notice?: string;
+}
+
+export type RecipeResult = RecipeResponse | RecipeUnavailable;
+
 /**
  * Ask /api/recipe for an AI recipe. Falls back to a scaled sample recipe when
  * the AI isn't available: no serverless function (plain `vite` without a key),
  * no ANTHROPIC_API_KEY on the server or the daily cap reached (503 + mock), or
  * the network is down.
  */
-export async function fetchRecipe(req: RecipeRequest, accessToken: string | null): Promise<RecipeResponse> {
-  const sample = (notice?: string): RecipeResponse => ({ recipe: buildSampleRecipe(req), source: 'sample', notice });
+export async function fetchRecipe(req: RecipeRequest, accessToken: string | null): Promise<RecipeResult> {
+  const sample = (notice?: string): RecipeResult => {
+    const recipe = buildSampleRecipe(req);
+    return recipe ? { recipe, source: 'sample', notice } : { recipe: null, source: 'unavailable', notice };
+  };
   let res: Response;
   try {
     const controller = new AbortController();
