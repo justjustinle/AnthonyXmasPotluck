@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { CATEGORY_BY_ID } from '../lib/constants';
 import { celebrate } from '../lib/motion';
-import { RecipeError, fetchRecipe } from '../lib/recipeClient';
+import { RecipeError, fetchRecipe, type RecipeResult } from '../lib/recipeClient';
 import {
   RECIPE_LIMITS,
   type DietFilter,
@@ -69,7 +69,7 @@ export function RecipeAssistant({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [line, setLine] = useState(0);
-  const [result, setResult] = useState<RecipeResponse | null>(null);
+  const [result, setResult] = useState<RecipeResult | null>(null);
   const [have, setHave] = useState<Set<number>>(new Set());
 
   useEffect(() => {
@@ -128,14 +128,14 @@ export function RecipeAssistant({
     else toast.error("Couldn't copy. Try selecting the list instead.");
   }
 
-  const recipe = result?.recipe;
+  const recipe = result?.recipe ?? null;
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
       kicker={recipe ? 'Scaled for the table' : 'The recipe helper'}
-      title={recipe ? recipe.title : 'Cooking for a crowd'}
+      title={recipe ? recipe.title : result ? dish : 'Cooking for a crowd'}
       printable={!!recipe}
       wide
     >
@@ -149,7 +149,34 @@ export function RecipeAssistant({
             </p>
           </div>
         </div>
-      ) : recipe && result ? (
+      ) : result && result.source === 'unavailable' ? (
+        <div className="pt-2" aria-live="polite">
+          <p className="font-display text-[1.25rem] leading-snug text-ink-soft italic">
+            The AI kitchen is closed right now, so we can't write a recipe for {dish.trim()} at the moment.
+          </p>
+          <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+            You can still claim it now and use your own recipe, or try again in a little while.
+          </p>
+          <Button
+            arrow
+            className="mt-8 w-full"
+            onClick={() => {
+              celebrate();
+              onClaim({ dishName: dish.trim(), category: 'mains', tags: [], notes: `Serves ${people}.` });
+            }}
+          >
+            Claim {dish.trim()}
+          </Button>
+          <div className="mt-1 flex justify-center gap-8">
+            <Button variant="link" onClick={() => void generate()}>
+              Try again
+            </Button>
+            <Button variant="link" onClick={() => setResult(null)}>
+              Change it
+            </Button>
+          </div>
+        </div>
+      ) : result ? (
         <RecipeCard
           result={result}
           have={have}
@@ -161,10 +188,10 @@ export function RecipeAssistant({
               return n;
             })
           }
-          onCopy={() => copyShopping(recipe)}
+          onCopy={() => copyShopping(result.recipe)}
           onClaim={() => {
             celebrate();
-            claim(recipe);
+            claim(result.recipe);
           }}
           onBack={() => setResult(null)}
           demo={mode === 'demo'}
