@@ -166,6 +166,31 @@ and it ends with `ALL TESTS PASSED`. To run it on a plain local Postgres, load
 `supabase/tests/00_local_stub.sql` (a stand-in for Supabase's roles,
 `auth.uid()` and Vault) and `schema.sql` first.
 
+### 7. (Optional) Use the potluck from Claude (MCP)
+
+[`api/mcp.ts`](api/mcp.ts) is a small **read-only MCP server** at
+`/api/mcp`, so Claude (or any MCP client) can answer questions about the
+dinner: "who's bringing dessert?", "what's still missing?", "is anyone already
+doing sprouts?".
+
+To connect it in Claude: **Settings → Connectors → Add custom connector**, and
+paste `https://<your-site>/api/mcp` (for example
+`https://anthonyxmaspotluck.vercel.app/api/mcp`). No login is needed.
+
+| Tool | What it answers |
+| --- | --- |
+| `get_event` | Title, date, time, venue, host note, guest and dish counts |
+| `list_menu` | Dishes by course, who brings each, dietary tags, and how many each course still needs (optional `course`) |
+| `list_guests` | Everyone coming and what they bring (optional `name` filter) |
+| `check_dish` | Whether a dish, or something very close, is already claimed (same matcher as the page) |
+| `whats_needed` | Courses short of their target, most needed first, plus dietary coverage |
+
+It reads only what the page already shows everyone (the event, active dishes
+and the active guest list) with the public anon key, and it never writes:
+claiming and editing stay on the page, where each guest has their own
+identity. Without Supabase settings it answers from a small sample menu and
+says so.
+
 ---
 
 ## Design decisions
@@ -322,6 +347,7 @@ choice below favours "obvious on a phone, in one tap" over features.
 ```
 api/recipe.ts                     Claude recipe function (Vercel serverless)
 api/idea.ts                       Claude dish-idea function (Vercel serverless)
+api/mcp.ts                        Read-only MCP server (event, menu, guests)
 api/_lib/guard.ts                 Shared session check, AI limits and daily cap
 supabase/schema.sql               Tables, views, RLS, triggers, RPCs, realtime, seed
 supabase/tests/                   SQL checks for the database rules
